@@ -78,16 +78,17 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
   <a href="#balance"><span>10</span>Balance</a>
   <a href="#cinematica"><span>11</span>Modelado cinemático</a>
   <a href="#analogos"><span>12</span>Secciones análogas</a>
-  <a href="#exportar"><span>13</span>Exportar</a>
-  <a href="#offline"><span>14</span>Sin conexión y DEM propio</a>
-  <a href="#problemas"><span>15</span>Problemas frecuentes</a>
-  <a href="#refs"><span>16</span>Referencias</a>
+  <a href="#tresd"><span>13</span>Ver la sección en 3D</a>
+  <a href="#exportar"><span>14</span>Exportar</a>
+  <a href="#offline"><span>15</span>Sin conexión y DEM propio</a>
+  <a href="#problemas"><span>16</span>Problemas frecuentes</a>
+  <a href="#refs"><span>17</span>Referencias</a>
 </nav>
 
 <main>
 <header class="hero">
   <h1>Tutorial de Perfiles geológicos</h1>
-  <p class="sub">Cómo pasar de una carta geológica digital a una sección interpretada, balanceada y lista para imprimir. Versión de la app: 1.5. En la app, este tutorial se abre con el botón <span class="ui">?</span> del encabezado.</p>
+  <p class="sub">Cómo pasar de una carta geológica digital a una sección interpretada, balanceada y lista para imprimir. Versión de la app: 1.7. En la app, este tutorial se abre con el botón <span class="ui">?</span> del encabezado.</p>
   <a class="btnlink" href="./">Abrir la app →</a>
 </header>
 
@@ -96,14 +97,14 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 <p>Perfiles geológicos construye <b>secciones geológicas en el navegador</b>, a partir de la imagen satelital, un modelo de elevación (DEM) y los datos de la carta (unidades, contactos, fallas y manteos). Corta la topografía a lo largo de una traza, proyecta los datos al plano de la sección con su <b>manteo aparente</b> y ofrece herramientas para interpretar en profundidad, revisar el balance y modelar la deformación.</p>
 <ul>
   <li><b>No necesita instalación ni cuenta.</b> Se puede instalar como app (<span class="ui">⤓ Instalar</span>) y funciona sin conexión.</li>
-  <li><b>Los datos quedan en el equipo</b> (almacenamiento del navegador). Nada se sube a un servidor. Para respaldar o pasar a otro equipo, exporta el <i>proyecto completo</i> (sección 12).</li>
+  <li><b>Los datos quedan en el equipo</b> (almacenamiento del navegador). Nada se sube a un servidor. Para respaldar o pasar a otro equipo, exporta el <i>proyecto completo</i> (sección 14).</li>
   <li>Se usa mejor en un computador con mouse; en tablet y teléfono funciona, con el panel de datos detrás del botón <span class="ui">☰</span>.</li>
 </ul>
 
 <!-- 2 -->
 <h2 id="pantalla"><span class="n">2</span>La pantalla</h2>
 <div class="screen" aria-hidden="true">
-  <div class="h"><b>Encabezado</b> · ⤒ Importar · ⤓ Zona · ⤓ Exportar</div>
+  <div class="h"><b>Encabezado</b> · ⬢ 3D · ⤒ Importar · ⤓ Zona · ⤓ Exportar</div>
   <div class="t"><b>Herramientas del mapa</b> · ✋ Mover · 📏 Traza · ● Contacto · ∠ Manteo · ⌁ Falla · ▭ Unidad · ★ Estación</div>
   <div class="m"><b>Mapa</b> — tarjeta de la sección (arriba a la izquierda) y capas (derecha)</div>
   <div><b>Panel</b><br>capas importadas y datos dibujados</div>
@@ -111,7 +112,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 </div>
 <table>
   <tr><th>Zona</th><th>Para qué sirve</th></tr>
-  <tr><td>Encabezado</td><td>Importar archivos, descargar la zona para trabajar sin señal y exportar. El indicador de red muestra si hay conexión.</td></tr>
+  <tr><td>Encabezado</td><td>Ver la sección en 3D, importar archivos, descargar la zona para trabajar sin señal y exportar. El indicador de red muestra si hay conexión.</td></tr>
   <tr><td>Herramientas del mapa</td><td>Dibujar la traza y datos propios. A la derecha: contador de datos, <span class="ui">↶</span> deshacer y <span class="ui">🗑</span> borrar todo.</td></tr>
   <tr><td>Tarjeta de la sección</td><td>Selector de la sección activa, <span class="ui">⋯</span> (nueva, renombrar, borrar), <span class="ui">⌖</span> (traza por coordenadas), y largo, azimut, extremos A–B y desnivel.</td></tr>
   <tr><td>Capas</td><td>Imagen de fondo (satélite Esri, Sentinel-2, relieve o ninguna), sombreado, y los ajustes de la sección: <b>exageración vertical</b>, <b>proyección</b> y <b>corredor</b>.</td></tr>
@@ -145,7 +146,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
   <tr><td>KML / KMZ</td><td>Por ejemplo, trazas digitalizadas en Google Earth.</td></tr>
   <tr><td>GeoJSON</td><td>En WGS84.</td></tr>
   <tr><td>CSV de puntos</td><td>Columnas lat/lon o este/norte; separador coma, punto y coma o tabulación. Útil para manteos de libreta.</td></tr>
-  <tr><td>GeoTIFF</td><td>Se toma como <b>DEM propio</b> en lugar del DEM global (sección 13).</td></tr>
+  <tr><td>GeoTIFF</td><td>Se toma como <b>DEM propio</b> en lugar del DEM global (sección 15).</td></tr>
   <tr><td>Proyecto .json</td><td>Un proyecto guardado con la app: abre capas, secciones e interpretación.</td></tr>
 </table>
 
@@ -315,7 +316,21 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 <p>El catálogo publicado trae solo las fuentes de licencia abierta (Andean Geology). El resto viene en un paquete local (<code>catalogo-local.zip</code>) que se carga con <span class="ui">⤒ Importar paquete</span> y queda solo en tu equipo.</p>
 
 <!-- 13 -->
-<h2 id="exportar"><span class="n">13</span>Exportar</h2>
+<h2 id="tresd"><span class="n">13</span>Ver la sección en 3D</h2>
+<p><span class="ui">⬢ 3D</span> (encabezado) levanta la sección activa sobre el relieve, en el lugar del mapa. La sección 2D queda abajo: lo que construyes o editas en ella se actualiza en el 3D, y al pasar el cursor por la sección, una cruz marca el mismo punto en la vista. Elegir una herramienta del mapa cierra el 3D.</p>
+<ul>
+  <li><b>Moverse</b>: arrastrar gira, la rueda (o pellizcar) acerca, el botón derecho (o dos dedos) desplaza. <span class="ui">Frente</span>, <span class="ui">Oblicua</span> y <span class="ui">Planta</span> son vistas fijas; <span class="ui">⤢</span> usa toda la pantalla.</li>
+  <li><b>Relieve</b>: cotas, imagen satelital o las unidades de tus capas. <span class="ui">Sin lado…</span> quita el terreno a un lado de la traza para dejar la sección a la vista; también puedes bajar la opacidad.</li>
+  <li><b>Manteos</b>: cada tableta tiene el rumbo y el manteo medidos. En verde, los que entran en el corredor; en gris, los que quedan fuera. La línea amarilla va del dato al punto donde se proyecta en la sección, y ahí se dibuja su manteo aparente.</li>
+  <li><b>Planos de falla</b>: las fallas que cruzan la sección se prolongan bajo su traza con el manteo asignado.</li>
+  <li><b>Capas erosionadas</b>: los horizontes por encima del terreno, punteados.</li>
+  <li><b>Clic</b> en un dato, una falla, la sección o el terreno muestra su ficha. <span class="ui">Guardar imagen PNG</span> guarda la vista.</li>
+</ul>
+<div class="box warn"><b>Qué es dato y qué es supuesto</b>El plano de falla supone manteo constante en profundidad; si la carta no traía manteo, usa el valor que se eligió al importar. A 1× los ángulos son los reales; con exageración vertical todo se ve más empinado.</div>
+<p>Sin conexión funciona con una zona descargada (<span class="ui">⤓ Zona</span>): el relieve sale del DEM guardado y la imagen, de Sentinel-2.</p>
+
+<!-- 14 -->
+<h2 id="exportar"><span class="n">14</span>Exportar</h2>
 <p><span class="ui">⤓ Exportar</span> abre una vista previa de la lámina. Ajusta título, autor o institución, tamaño de hoja, escala horizontal (o «ajustar a la hoja»), exageración vertical y si lleva leyenda, escalas y ubicación.</p>
 <table>
   <tr><th>Grupo</th><th>Salida</th><th>Uso</th></tr>
@@ -331,7 +346,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 <div class="box ok"><b>Respalda seguido</b>El trabajo vive en el almacenamiento del navegador. Borrar los datos del sitio, usar una ventana privada o cambiar de equipo lo pierde. Exporta el proyecto completo al terminar cada sesión.</div>
 
 <!-- 14 -->
-<h2 id="offline"><span class="n">14</span>Sin conexión y DEM propio</h2>
+<h2 id="offline"><span class="n">15</span>Sin conexión y DEM propio</h2>
 <h3>Descargar la zona</h3>
 <p>Antes de salir a terreno, encuadra la zona de trabajo y pulsa <span class="ui">⤓ Zona</span>. Se guardan las teselas del DEM y de Sentinel-2 del recuadro visible, con una estimación del peso. Acerca el mapa si la zona es muy grande. Sin señal, la app cambia sola el fondo a Sentinel-2.</p>
 <p>Las imágenes Esri de alta resolución no se descargan, porque sus términos no permiten el cacheo masivo. Con Sentinel-2, el DEM y el sombreado calculado en el equipo la sección queda completa.</p>
@@ -339,7 +354,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 <p>Por defecto la app usa un DEM global de ~30 m. Para más detalle, importa un <b>GeoTIFF</b> (por ejemplo, un DEM de 12,5 m o un LiDAR): la app informa su tamaño y resolución y lo usa para el perfil y el sombreado. El panel Capas permite quitarlo y volver al DEM global.</p>
 
 <!-- 15 -->
-<h2 id="problemas"><span class="n">15</span>Problemas frecuentes</h2>
+<h2 id="problemas"><span class="n">16</span>Problemas frecuentes</h2>
 <table>
   <tr><th>Síntoma</th><th>Causa probable y solución</th></tr>
   <tr><td>Los datos quedan corridos unos cientos de metros de la imagen.</td><td>Datum equivocado (PSAD56 vs WGS84). Quita la capa y vuelve a importarla eligiendo el sistema correcto.</td></tr>
@@ -352,7 +367,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 </table>
 
 <!-- 16 -->
-<h2 id="refs"><span class="n">16</span>Referencias</h2>
+<h2 id="refs"><span class="n">17</span>Referencias</h2>
 <p>Referencias principales de los métodos de la app:</p>
 <ul>
   <li>Allmendinger, R.W. 1998. Inverse and forward numerical modeling of trishear fault-propagation folds. <i>Tectonics</i> 17 (4): 640–656.</li>

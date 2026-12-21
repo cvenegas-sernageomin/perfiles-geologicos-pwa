@@ -135,6 +135,19 @@ const DEM = {
     return (v[0] * (1 - dx) + v[1] * dx) * (1 - dy) + (v[2] * (1 - dx) + v[3] * dx) * dy;
   },
 
+  /** igual que elevation() pero sincrónica, sobre teselas ya decodificadas (ver ensure) */
+  sampleSync(lat, lng, z = this.Z) {
+    if (this.user) { const v = this.userAt(lat, lng); if (v != null) return v; }
+    const p = this.project(lat, lng, z);
+    const tx = Math.floor(p.x / 256), ty = Math.floor(p.y / 256);
+    const d = this.ready.get(`${z}/${tx}/${ty}`);
+    if (!d) return null;
+    const fx = p.x - tx * 256, fy = p.y - ty * 256, x0 = Math.floor(fx), y0 = Math.floor(fy);
+    const x1 = Math.min(x0 + 1, 255), y1 = Math.min(y0 + 1, 255), dx = fx - x0, dy = fy - y0;
+    return (this.px(d, x0, y0) * (1 - dx) + this.px(d, x1, y0) * dx) * (1 - dy)
+      + (this.px(d, x0, y1) * (1 - dx) + this.px(d, x1, y1) * dx) * dy;
+  },
+
   /** cota sincrónica sobre teselas ya decodificadas (para hillshade) */
   sampleGlobal(gx, gy, z = this.Z) {
     const tx = Math.floor(gx / 256), ty = Math.floor(gy / 256);

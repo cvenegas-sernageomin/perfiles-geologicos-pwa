@@ -24,6 +24,7 @@
     <span id="net" class="pill net">—</span>
     <div class="sp"></div>
     <button id="btnInstall" class="ok" hidden>⤓ Instalar</button>
+    <button id="btn3D" title="Ver la sección y sus datos en 3D sobre el relieve">⬢ 3D</button>
     <button id="btnImport" title="Importar SHP, KML/KMZ, GeoJSON, CSV o un DEM GeoTIFF (también puedes arrastrarlos)">⤒ Importar</button>
     <button id="btnZona" title="Descargar la zona visible para usarla sin conexión">⤓ Zona</button>
     <button id="btnExport" title="Exportar datos y figuras">⤓ Exportar</button>
@@ -109,6 +110,8 @@
       </div>
     </div>
 
+    <div id="v3d" hidden></div>
+
     <aside id="panel">
       <div class="hd">
         <span>Datos de la sección</span>
@@ -189,6 +192,7 @@
 <script src="js/kinpanel.js"></script>
 <script src="js/analogs.js"></script>
 <script src="js/zone.js"></script>
+<script src="js/view3d.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

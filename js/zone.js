@@ -10,6 +10,9 @@ const Zone = {
     };
   },
 
+  /** cuántas teselas cubren el recuadro a un zoom */
+  count(bounds, z) { const r = this.ranges(bounds, z); return (r.x1 - r.x0 + 1) * (r.y1 - r.y0 + 1); },
+
   plan(bounds, zBase, extra) {
     const jobs = [];
     const zDem = DEM.Z;

@@ -174,8 +174,8 @@ main{grid-area:main;display:grid;grid-template-columns:minmax(0,1fr) var(--side)
   :root{--foot:152px}
   header h1{font-size:12px}
   header .pill:not(.net){display:none}
-  header{gap:5px;padding:0 6px}
-  header button,header a.hbtn{padding:6px 7px}
+  header{gap:3px;padding:0 5px}
+  header button,header a.hbtn{padding:6px 5px}
   #layers{max-width:168px}
   #info{max-width:46vw}
 }
@@ -286,3 +286,46 @@ body.bigsec{--foot:58vh}
 #kinPanel input[type=range]{width:100%}
 #kinPanel .kmsg{color:var(--muted);font-size:10.5px;min-height:14px}
 #kinPanel .kmsg.bad{color:var(--bad)}
+
+/* ---------- módulo 3D ---------- */
+main{position:relative}
+#v3d{position:absolute;grid-area:1/1/2/2;inset:0;z-index:1100;background:#0d1117;overflow:hidden}
+#v3d[hidden],#v3d [hidden]{display:none}
+#v3cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#v3cv:active{cursor:grabbing}
+header #btn3D.on{background:var(--accent);color:#161a20;border-color:var(--accent);font-weight:700}
+body.v3d #kinPanel,body.v3d #anaPanel{z-index:1201}
+body.v3dbig #v3d{position:fixed;inset:0;z-index:1500}
+#v3panel{top:10px;left:10px;width:252px;max-height:calc(100% - 20px);overflow:auto;font-size:11.5px;line-height:1.4}
+#v3panel.shut{width:auto}
+#v3panel.shut .vb{display:none}
+#v3panel button{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:5px 7px;cursor:pointer;font-size:11.5px}
+#v3panel button:hover{border-color:var(--accent)}
+#v3panel button.on{background:var(--accent);color:#161a20;border-color:var(--accent);font-weight:700}
+#v3panel .vh{display:flex;align-items:center;gap:6px}
+#v3panel .vh b{flex:1;font-size:12.5px;white-space:nowrap}
+#v3panel .ttl{margin:9px 0 3px;color:var(--muted);font-size:10.5px;font-weight:600}
+#v3panel .seg{display:flex;gap:4px;margin:6px 0}
+#v3panel .seg button{flex:1;padding:5px 3px}
+#v3panel .vr{display:flex;justify-content:space-between;gap:8px;margin-top:5px}
+#v3panel input[type=range]{width:100%;accent-color:var(--accent);margin:3px 0}
+#v3panel .tiny{color:var(--muted);font-size:10.5px}
+#v3panel .chk label{display:flex;align-items:center;gap:6px;padding:2px 0;cursor:pointer}
+#v3panel .ramp{height:9px;border-radius:3px}
+#v3panel .chips{display:flex;flex-wrap:wrap;gap:3px 9px;max-height:110px;overflow:auto}
+#v3panel .chips i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+#v3panel .full{width:100%;margin-top:9px}
+#v3info{right:10px;bottom:10px;max-width:280px;max-height:60%;overflow:auto;font-size:11.5px;line-height:1.5}
+#v3info button{float:right;background:none;border:0;color:var(--muted);cursor:pointer;padding:0 0 4px 8px}
+#v3info table{margin-top:4px;font-size:10.5px}
+#v3info td:first-child{color:var(--muted);padding-right:8px}
+#v3info i{color:var(--muted)}
+#v3msg{top:10px;left:50%;transform:translateX(-50%);font-size:12px;z-index:810}
+#v3msg.bad{border-color:var(--bad)}
+#v3hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);color:var(--muted);font-size:10.5px;white-space:nowrap;pointer-events:none;text-shadow:0 0 4px #000}
+@media (max-width:900px){
+  #v3hint{display:none}
+  #v3panel button{min-height:36px;min-width:36px}
+  #v3panel .chk label{padding:6px 0}
+  #v3info{left:10px;right:10px;max-width:none;max-height:40%}
+}

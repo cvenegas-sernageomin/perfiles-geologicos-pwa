@@ -184,6 +184,7 @@ const Profile = {
   },
 
   draw() {
+    View3D.schedule();            // el 3D sigue a la sección
     const cv = $("pf");
     if (!cv) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);

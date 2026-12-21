@@ -22,6 +22,7 @@ const App = {
     SecEdit.bind();
     KinPanel.bind();
     Analogs.bind();
+    View3D.bind();
 
     if (State.trace) {
       // al abrir, el mapa va a la sección activa (no a la vista por defecto)
@@ -195,6 +196,27 @@ const App = {
     const token = this.buildSeq = (this.buildSeq || 0) + 1;   // una traza nueva invalida lecturas viejas
     $("iHint").innerHTML = '<span style="color:#e8a33d">leyendo DEM…</span>';
 
+    const prof = await this.readProfile(t);
+    if (token !== this.buildSeq) return;
+    if (!prof) {
+      toast("No pude leer el DEM en esta zona. Prueba «Descargar zona» o revisa la conexión.", "bad", 4200);
+      $("iHint").textContent = "Sin DEM para esta traza.";
+      return;
+    }
+
+    State.profile = prof;
+    State.syncActive();
+    State.persist();
+    this.refreshInfo();
+    Profile.draw();
+    // cotas de los puntos cercanos (para dibujarlos a su altura y proyectar por eje)
+    Projection.ensureZ().then((k) => { if (k) Profile.draw(); });
+  },
+
+  /** perfil del DEM a lo largo de una traza; null si falta más de la mitad */
+  async readProfile(trace) {
+    const fr = Geo.frame(trace);
+    if (!fr) return null;
     const total = fr.L;
     const n = clamp(Math.round(total / 25), 40, 800);
     const ss = Array.from({ length: n + 1 }, (_, i) => total * i / n);
@@ -205,28 +227,17 @@ const App = {
     let zs;
     try { zs = await Promise.all(ss.map((s) => { const p = Geo.atS(fr, s); return DEM.elevation(p[0], p[1]); })); }
     catch { zs = []; }
-    if (token !== this.buildSeq) return;
 
     const ok = zs.filter((v) => v != null);
-    if (ok.length < ss.length * 0.5) {
-      toast("No pude leer el DEM en esta zona. Prueba «Descargar zona» o revisa la conexión.", "bad", 4200);
-      $("iHint").textContent = "Sin DEM para esta traza.";
-      return;
-    }
+    if (ok.length < ss.length * 0.5) return null;
 
-    State.profile = {
+    return {
       d: ss.map((s) => s / 1000),
       z: zs.map((v) => (v == null ? null : Math.round(v))),
       vmin: Math.round(Math.min(...ok)),
       vmax: Math.round(Math.max(...ok)),
       total, az: fr.az, fuente: DEM.label(),
     };
-    State.syncActive();
-    State.persist();
-    this.refreshInfo();
-    Profile.draw();
-    // cotas de los puntos cercanos (para dibujarlos a su altura y proyectar por eje)
-    Projection.ensureZ().then((k) => { if (k) Profile.draw(); });
   },
 
   renderDemInfo() {
@@ -723,4 +734,4 @@ if (document.readyState === "loading") {
 }
 
 /* puente de depuración / pruebas */
-window.__geopwa = { State, View, Profile, DEM, Geo, Zone, App, DB };
+window.__geopwa = { View3D, State, View, Profile, DEM, Geo, Zone, App, DB };
