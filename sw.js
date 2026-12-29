@@ -8,7 +8,7 @@
    ============================================================================= */
 "use strict";
 
-const VERSION = "v1.9.0";
+const VERSION = "v1.10.0";
 const SHELL = `perfil-shell-${VERSION}`;
 const CACHE_TILES = "perfil-tiles-v1";     // no se borra al actualizar la app
 
@@ -35,6 +35,7 @@ const ASSETS = [
   "./icons/icon-maskable-192.png",
   "./icons/icon-maskable-512.png",
   "./icons/apple-touch-icon.png",
+  "./img/portada-h-a.webp", "./img/portada-h-b.webp", "./img/portada-v-a.webp", "./img/portada-v-b.webp",
 ];
 
 const TILE_HOSTS = [

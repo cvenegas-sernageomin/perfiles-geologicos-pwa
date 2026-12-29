@@ -17,6 +17,103 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+<!-- Portada: relieve real en 3D y una lente que lo barre (mismo recurso que GeoLente).
+     Prefijo pt- para no chocar con la app. Se omite con ?sinportada, dentro de un iframe. -->
+<style>
+#portada{position:fixed;inset:0;z-index:10000;overflow:hidden;background:#0e1520;color:#eef3f8;--x:50%;
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;animation:pt-barrer 13s ease-in-out infinite;transition:opacity .35s}
+#portada *{box-sizing:border-box}
+#portada.pt-mano{animation:none}
+#portada.pt-sale{opacity:0;pointer-events:none}
+/* La escena cubre la pantalla con las proporciones de la imagen: así el pin y la lente, en %, no se corren. */
+.pt-escena{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translate(-50%,-50%);cursor:ew-resize;touch-action:none;
+  user-select:none;-webkit-user-select:none}
+.pt-escena img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.pt-b{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.pt-lente{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none;
+  box-shadow:0 0 12px 3px rgba(124,196,255,.9),0 0 2px #fff}
+.pt-lente::after{content:"";position:absolute;top:36%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;
+  border:3px solid #fff;background:rgba(14,21,32,.35);box-shadow:0 0 10px rgba(0,0,0,.5)}
+@property --x{syntax:'<percentage>';inherits:true;initial-value:50%}
+@keyframes pt-barrer{0%,6%{--x:12%}50%,62%{--x:90%}100%{--x:12%}}
+.pt-pin{position:absolute;left:56%;top:49.7%;transform:translate(-50%,-100%) translateY(-16px);display:flex;flex-direction:column;align-items:center;
+  padding:6px 13px;border-radius:12px;background:rgba(14,21,32,.86);border:1.5px solid #fff;line-height:1.25;white-space:nowrap;pointer-events:none;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);animation:pt-pin 13s ease-in-out infinite}
+.pt-pin b{font-size:14px;color:#fff}.pt-pin small{font-size:12px;color:#ffd27a}
+.pt-pin::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:16px;margin-left:-1px;background:#fff}
+@keyframes pt-pin{0%,30%{opacity:0}38%,76%{opacity:1}86%,100%{opacity:0}}
+.pt-mano .pt-pin{animation:none}
+.pt-texto{position:absolute;left:0;right:0;bottom:0;pointer-events:none;
+  padding:120px max(20px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(clamp(20px,5vw,72px),env(safe-area-inset-left));
+  background:linear-gradient(transparent,rgba(8,12,18,.62) 34%,rgba(8,12,18,.93))}
+#portada h1{margin:0;font-size:clamp(40px,6.4vw,76px);font-weight:800;line-height:1;letter-spacing:-.025em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6);white-space:normal;overflow:visible}
+#portada h1 span{color:#7cc4ff}
+.pt-lema{margin:8px 0 0;font-size:clamp(19px,2.3vw,27px);font-weight:650;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.pt-bajada{margin:8px 0 0;max-width:560px;color:#d3dde8}
+#portada .pt-entrar{pointer-events:auto;display:block;margin:18px 0 14px;min-width:210px;min-height:52px;padding:0 30px;border:0;border-radius:14px;cursor:pointer;
+  font:700 17px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:linear-gradient(135deg,#1f6fd6,#0c8068);box-shadow:0 8px 28px rgba(47,140,255,.35)}
+#portada .pt-entrar:hover{filter:brightness(1.12)}
+#portada .pt-entrar:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.pt-pie{margin:0;font-size:11px;line-height:1.45;color:#a9b7c8}
+.pt-pie b{color:#eef3f8}.pt-pie a{color:#7cc4ff;pointer-events:auto}
+@media (max-aspect-ratio:1/1){
+  .pt-escena{width:max(100vw,66.67vh);aspect-ratio:2/3;top:0;transform:translate(-50%,0)}
+  .pt-pin{left:56.8%;top:40%}
+  #portada .pt-entrar{width:100%}
+}
+@media (max-height:480px){
+  .pt-texto{padding-top:50px}.pt-bajada{display:none}
+  #portada h1{font-size:36px}#portada .pt-entrar{margin:10px 0 8px;min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){#portada,.pt-pin{animation:none}#portada{--x:58%;transition:none}}
+@media print{#portada{display:none}}
+</style>
+<div id="portada" role="dialog" aria-modal="true" aria-labelledby="pt-titulo">
+  <div class="pt-escena" aria-hidden="true">
+    <picture><source media="(max-aspect-ratio:1/1)" srcset="img/portada-v-a.webp"><img class="pt-a" src="img/portada-h-a.webp" alt=""></picture>
+    <picture><source media="(max-aspect-ratio:1/1)" srcset="img/portada-v-b.webp"><img class="pt-b" src="img/portada-h-b.webp" alt=""></picture>
+    <i class="pt-lente"></i>
+    <span class="pt-pin"><b>Pliegues y falla inversa</b><small>estructura de ejemplo</small></span>
+  </div>
+  <div class="pt-texto">
+    <h1 id="pt-titulo">Perfiles <span>Geológicos</span></h1>
+    <p class="pt-lema">¿Qué hay debajo de ese cerro?</p>
+    <p class="pt-bajada">Traza una sección sobre el relieve, suma contactos, manteos y fallas, y construye la estructura en profundidad.</p>
+    <button type="button" class="pt-entrar">Entrar</button>
+    <p class="pt-pie"><b>Terralabia</b> · <a href="mailto:terralabia@proton.me">terralabia@proton.me</a><br>Cajón del Maipo; la estructura es esquemática, no la geología real del lugar. Relieve: AWS Terrain Tiles. Imagen: <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless</a> de EOX IT Services GmbH (contiene datos Copernicus Sentinel modificados, 2016 y 2017), CC BY 4.0.</p>
+  </div>
+</div>
+<script>
+(function () {
+  var p = document.getElementById('portada'), clave = 'portada ' + location.pathname, reciente = false;
+  // Si la página se recarga sola por una versión nueva recién cerrada la portada, no se repite.
+  try { reciente = Date.now() - Number(sessionStorage.getItem(clave) || 0) < 60000; } catch (e) { /* sin almacenamiento */ }
+  if (reciente || /[?&]sinportada\b/.test(location.search) || window.self !== window.top) { p.remove(); return; }
+  var boton = p.querySelector('.pt-entrar'), escena = p.querySelector('.pt-escena'), cerrada = false;
+  // La app carga detrás; mientras tanto no recibe foco ni teclado.
+  function resto(valor) { Array.prototype.forEach.call(document.body.children, function (e) { if (e !== p) e.inert = valor; }); }
+  function teclas(e) { e.stopPropagation(); if (e.key === 'Escape') cerrar(); }
+  function cerrar() {
+    if (cerrada) return;
+    cerrada = true; resto(false);
+    try { sessionStorage.setItem(clave, Date.now()); } catch (e) { /* sin almacenamiento */ }
+    removeEventListener('keydown', teclas, true);
+    p.classList.add('pt-sale'); setTimeout(function () { p.remove(); }, 380);
+  }
+  boton.addEventListener('click', cerrar);
+  addEventListener('keydown', teclas, true);
+  document.addEventListener('DOMContentLoaded', function () { if (!cerrada) resto(true); });
+  boton.focus({ preventScroll: true });
+  // La lente también se arrastra.
+  function mover(e) {
+    var r = escena.getBoundingClientRect();
+    p.classList.add('pt-mano'); p.style.setProperty('--x', Math.max(0, Math.min(100, 100 * (e.clientX - r.left) / r.width)) + '%');
+  }
+  escena.addEventListener('pointerdown', function (e) { escena.setPointerCapture(e.pointerId); mover(e); });
+  escena.addEventListener('pointermove', function (e) { if (escena.hasPointerCapture(e.pointerId)) mover(e); });
+})();
+</script>
+<!-- /Portada -->
 <div id="app">
   <header>
     <button id="btnMenu" class="ghost only-narrow" title="Datos de la sección" aria-label="Datos de la sección">☰</button>
