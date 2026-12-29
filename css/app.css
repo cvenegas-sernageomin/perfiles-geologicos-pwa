@@ -333,3 +333,32 @@ body.v3dbig #v3d{position:fixed;inset:0;z-index:1500}
   #v3panel .chk label{padding:6px 0}
   #v3info{left:10px;right:10px;max-width:none;max-height:40%}
 }
+
+/* ---------- contraste de modelos ---------- */
+#contrast{position:fixed;inset:0;z-index:1900;background:#eef0f2;color:#14181e;display:flex;flex-direction:column}
+#contrast[hidden],#contrast [hidden]{display:none}
+#contrast .cbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);color:var(--ink);font-size:12px}
+#contrast .cbar b{font-size:14px}
+#contrast .cbar label{display:flex;align-items:center;gap:4px;color:#cfd7df}
+#contrast .cbar button,#contrast .cbar select{background:var(--panel3);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:12px;color:var(--ink);cursor:pointer}
+#contrast .seg button{border-radius:0}#contrast .seg button:first-child{border-radius:6px 0 0 6px}#contrast .seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
+#contrast .seg .on{background:var(--accent);color:#161a20;font-weight:700}
+#contrast .sp{flex:1}
+#contrast .chips,#contrast .leg,#contrast .read{display:flex;flex-wrap:wrap;gap:5px 12px;padding:5px 12px;font-size:12px;background:#fff}
+#contrast .chips{padding-top:8px;gap:6px}
+#contrast .chips button{display:flex;align-items:center;gap:5px;border:1px solid #9aa5b1;border-radius:14px;background:#fff;color:#14181e;padding:4px 10px;font-size:12px;cursor:pointer}
+#contrast .chips button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#contrast .leg span,#contrast .read span{display:inline-flex;align-items:center;gap:5px}
+#contrast i{display:inline-block;width:14px;height:10px;border:1px solid #0006;flex:0 0 auto}
+#contrast .read{border-top:1px solid #dde1e5;border-bottom:1px solid #c3c9cf;min-height:27px;color:#333}
+#ctBody{flex:1;min-height:0;overflow:auto;padding:10px 12px}
+#ctF{position:relative;width:max-content}
+#ctF svg{display:block}
+#ctLine{position:absolute;top:0;width:0;border-left:1px dashed #000a;pointer-events:none}
+#ctT h3{font-size:14px;margin:18px 0 6px}
+#ctT p{font-size:12px;margin:4px 0;max-width:110ch;line-height:1.5}
+#ctT .ctw{overflow-x:auto}
+#ctT table{border-collapse:collapse;background:#fff;font-size:12px;min-width:900px}
+#ctT th,#ctT td{border:1px solid #c3c9cf;padding:6px 8px;text-align:left;vertical-align:top;line-height:1.4}
+#ctT th{background:#e3e7ea}
+@media(max-width:700px){#contrast .leg{max-height:70px;overflow:auto}}

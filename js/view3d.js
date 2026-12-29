@@ -297,7 +297,9 @@ const View3D = typeof document === "undefined" ? null : {
       s.profile = p;
       if (s.id === State.secId) State.profile = p;
     }
-    const secs = list.filter((s) => s.profile);
+    // varios modelos sobre la misma traza: solo el activo, o sus planos se mezclan
+    const at = Geo.tracePts(State.trace);
+    const secs = list.filter((s) => s.profile && (s.id === State.secId || !Projection.sameTrace(at, Geo.tracePts(s.trace))));
 
     // recuadro: secciones + margen
     const Ls = View.frame.L, pad = clamp(Math.max(Number(State.prefs.corr) * 1.3, Ls * 0.14), 400, 15000);
@@ -562,7 +564,7 @@ const View3D = typeof document === "undefined" ? null : {
   collect(sec, active) {
     const fr = View.frame, p = State.profile, Ls = fr.L;
     const zr = Math.max(200, p.vmax - p.vmin);
-    const vlo = p.vmin - zr * 0.08 - (Number(State.prefs.depth) || 0);
+    const vlo = sec.zr ? sec.zr[0] : p.vmin - zr * 0.08 - (Number(State.prefs.depth) || 0);
     const topo = p.d.map((d, i) => [Math.min(d * 1000, Ls), p.z[i]]).filter((q) => q[1] != null);
     const o = { sec, fr, L: Ls, vlo, vhi: p.vmax + zr * 0.02, topo, active, lines: [], faults: [], dips: [], pts: [] };
     const zAt = (s) => Profile.zAt(s);
@@ -570,6 +572,7 @@ const View3D = typeof document === "undefined" ? null : {
     const split = (pts) => V3Math.splitByTopo(pts, zAt, Ls, vlo, step);
     for (const l of SecEdit.lines()) {
       if (l.pts.length < 2) continue;
+      if (SecModel.isNew(l.kind)) { const st = SecModel.style(l); if (!l.eros && !st.over) o.lines.push({ color: st.color, w: st.w, dash: !!l.inferida, ...split(l.pts) }); continue; }
       o.lines.push({ color: l.kind === "fault" ? "#d93636" : l.kind === "guide" ? "#6d7784" : l.color || "#5d6874",
         w: l.kind === "fault" ? 3.4 : l.kind === "guide" ? 1.2 : 2.6, dash: l.kind === "guide", ...split(l.pts) });
     }

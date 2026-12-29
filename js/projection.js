@@ -80,10 +80,17 @@ const Projection = {
     return jobs.length;
   },
 
+  /** trazas prácticamente coincidentes: ambos extremos a menos de 500 m */
+  sameTrace(a, b) {
+    const d = (p, q) => Math.hypot((p[0] - q[0]) * 110540, (p[1] - q[1]) * 111320 * Math.cos(p[0] * Math.PI / 180));
+    return d(a[0], b[0]) < 500 && d(a[a.length - 1], b[b.length - 1]) < 500;
+  },
+
   /** amarres: chainages donde otras secciones cruzan la activa */
   ties(fr) {
     const out = [];
     for (const o of State.others()) {
+      if (this.sameTrace(fr.pts, Geo.tracePts(o.trace))) continue;   // otro modelo de la misma sección: no la cruza
       const pts = Geo.tracePts(o.trace);
       for (const c of Geo.crossTrace(fr, pts)) out.push({ s: c.s, name: o.name, id: o.id });
     }

@@ -17,6 +17,10 @@ const cardinal = (az) => CARD16[Math.round((((az % 360) + 360) % 360) / 22.5) % 
 
 /** bandas de unidades entre horizontes como polígonos en (s, z) */
 function unitBands(lines, s1, vlo, ncol = 700) {
+  const a = State.active();
+  if (a && a.polys && a.polys.length && lines === a.lines) {     // modelo con unidades cerradas
+    return a.polys.filter((p) => !p.eros).map((p) => ({ unit: p.unit, color: p.color, poly: p.rings[0], holes: p.rings.slice(1) }));
+  }
   const all = lines.filter((l) => l.kind === "horizon");
   if (!all.some((l) => l.unit)) return [];
   const runs = new Map();   // id → [{top:[], bot:[]}]
@@ -55,8 +59,8 @@ const Sheet = {
     const ve = Number(o.ve) || 1;
     const zr = Math.max(200, p.vmax - p.vmin);
     // el techo es el relieve: lo proyectado por encima (erosionado) se recorta en el marco
-    const vhi = p.vmax + zr * 0.12;
-    let vlo = p.vmin - zr * 0.05 - (Number(State.prefs.depth) || 0);
+    const vhi = p.vmax + zr * 0.12, mz = (State.active() || {}).zr;
+    let vlo = mz ? mz[0] : p.vmin - zr * 0.05 - (Number(State.prefs.depth) || 0);
     let msg = "";
     const needH = (vhi - vlo) * k * ve;
     if (needH > Havail) {                        // no cabe: se recorta la profundidad
@@ -90,7 +94,7 @@ const Sheet = {
     // 1. rellenos de unidades
     const bands = unitBands(SecEdit.lines(), fr.L, L.vlo);
     layer("unidades", "Unidades (relleno)", `<g clip-path="url(#cBox)">${bands.map((b) =>
-      `<path d="${pathOf(b.poly)}Z" fill="${b.color || "#9c8ac9"}" fill-opacity="0.55" stroke="none"><title>${xesc(b.unit)}</title></path>`).join("")}</g>`);
+      `<path d="${[b.poly, ...(b.holes || [])].map((r) => pathOf(r) + "Z").join("")}" fill="${b.color || "#9c8ac9"}" fill-rule="evenodd" fill-opacity="${b.holes ? 1 : 0.55}" stroke="none"><title>${xesc(b.unit)}</title></path>`).join("")}</g>`);
 
     // 2. geología en superficie (franja bajo el relieve, 2,5 mm)
     const surf = Profile.surface();
@@ -109,10 +113,16 @@ const Sheet = {
     // 3. horizontes y fallas de la interpretación (erosionado punteado y tenue)
     const lines = SecEdit.lines();
     const ln = (l, solid) => {
+      if (SecModel.isNew(l.kind)) {            // contactos, discordancias y capas de un modelo importado
+        if (solid === !!(l.eros || l.kind === "form")) return "";
+        const st = SecModel.style(l), px = l.pts.map((q) => [X(q[0]), Y(q[1])]);
+        const d = (st.wavy ? SecModel.wavy(px, 0.55, 2.6) : px).map((q, i) => `${i ? "L" : "M"}${n2(q[0])},${n2(q[1])}`).join("");
+        return `<path d="${d}" fill="none" stroke="${solid ? st.color : "#888"}" stroke-width="${n2(st.w * 0.2)}"${st.dash || !solid ? ' stroke-dasharray="1.2,0.8"' : ""}><title>${xesc([l.name, l.tipo].filter(Boolean).join(" · "))}</title></path>`;
+      }
       const col = l.kind === "fault" ? "#c62828" : l.kind === "guide" ? "#888" : (l.color || "#444");
       const w = l.kind === "fault" ? 0.5 : l.kind === "guide" ? 0.18 : 0.35;
       return solid
-        ? `<path d="${pathOf(l.pts)}" fill="none" stroke="${l.kind === "horizon" ? "#222" : col}" stroke-width="${w}"${l.kind === "guide" ? ' stroke-dasharray="1.5,1"' : ""}><title>${xesc(l.unit || l.name || l.kind)}</title></path>`
+        ? `<path d="${pathOf(l.pts)}" fill="none" stroke="${l.kind === "horizon" ? "#222" : col}" stroke-width="${w}"${l.kind === "guide" || l.inferida ? ' stroke-dasharray="1.5,1"' : ""}><title>${xesc(l.unit || l.name || l.kind)}</title></path>`
         : `<path d="${pathOf(l.pts)}" fill="none" stroke="${col}" stroke-width="0.18" stroke-dasharray="0.8,0.8" opacity="0.6"/>`;
     };
     layer("erosionado", "Proyección sobre el relieve (erosionado)", `<g clip-path="url(#cBox)">${lines.filter((l) => l.kind !== "guide").map((l) => ln(l, false)).join("")}</g>`);
@@ -179,7 +189,7 @@ const Sheet = {
       ax.push(`<line x1="${n2(X(d * 1000))}" y1="${n2(y1)}" x2="${n2(X(d * 1000))}" y2="${n2(y1 + 1.5)}" stroke="#000" stroke-width="0.25"/><text x="${n2(X(d * 1000))}" y="${n2(y1 + 4)}" font-size="2.3" ${font} text-anchor="middle">${fmt(d, km < 1 ? 1 : 0)}</text>`);
     }
     ax.push(`<text x="${n2(x1)}" y="${n2(y1 + 7)}" font-size="2.3" ${font} text-anchor="end">km a lo largo de la traza</text>`);
-    const nm = (sec ? sec.name : "A–A'").split("–");
+    const nm = (sec && !sec.polys ? sec.name : "A–A'").split("–");
     const azA = fr.segs[0].az + 180, azB = fr.segs[fr.segs.length - 1].az;
     ax.push(`<text x="${n2(L.x0)}" y="${n2(L.y0 - 2)}" font-size="4.2" font-weight="bold" ${font}>${xesc(nm[0] || "A")}</text>
       <text x="${n2(L.x0 + 6)}" y="${n2(L.y0 - 2)}" font-size="2.6" ${font}>${cardinal(azA)}</text>
@@ -214,7 +224,7 @@ const Sheet = {
       let lx = L.m + 78, ly = fy - 4;
       foot.push(`<text x="${n2(lx)}" y="${n2(ly - 2)}" font-size="2.6" font-weight="bold" ${font}>Leyenda</text>`);
       let i = 0;
-      const colW = 38;
+      const colW = Math.max(38, ...[...units.keys()].map((u) => 10 + String(u).length * 1.12));
       const item = (sw, label) => {
         const cx = lx + Math.floor(i / 8) * colW, cy = ly + (i % 8) * 4.6;
         foot.push(`<g transform="translate(${n2(cx)},${n2(cy)})">${sw}<text x="7" y="2.3" font-size="2.2" ${font}>${xesc(label)}</text></g>`);
@@ -225,6 +235,10 @@ const Sheet = {
       if (used.axis.has("anticlinal")) item(`<path d="M0.5,2.6Q2.5,-1 4.5,2.6" fill="none" stroke="#b03a9a" stroke-width="0.4"/>`, "Eje anticlinal");
       if (used.axis.has("sinclinal")) item(`<path d="M0.5,0.4Q2.5,4 4.5,0.4" fill="none" stroke="#2a8db0" stroke-width="0.4"/>`, "Eje sinclinal");
       if (used.dip) item(`<line x1="0.5" y1="0.5" x2="4.5" y2="2.5" stroke="#00796b" stroke-width="0.45"/>`, "Manteo aparente");
+      if (lines.some((l) => l.kind === "fault") && !used.fault.size) item(`<line x1="0" y1="1.5" x2="5" y2="1.5" stroke="#c62828" stroke-width="0.5"/>`, "Falla (segmentada: inferida)");
+      if (lines.some((l) => l.kind === "unconformity")) item(`<path d="${SecModel.wavy([[0, 1.5], [5, 1.5]], 0.55, 2.6).map((q, j) => `${j ? "L" : "M"}${n2(q[0])},${n2(q[1])}`).join("")}" fill="none" stroke="#000" stroke-width="0.36"/>`, "Discordancia o paraconformidad");
+      if (lines.some((l) => l.kind === "contact")) item(`<line x1="0" y1="1.5" x2="5" y2="1.5" stroke="#1d2126" stroke-width="0.2"/>`, "Contacto");
+      if (lines.some((l) => l.kind === "bedding")) item(`<line x1="0" y1="1.5" x2="5" y2="1.5" stroke="#1d2126" stroke-width="0.12"/>`, "Estratificación");
       if (lines.some((l) => l.kind === "horizon")) item(`<line x1="0" y1="1.5" x2="5" y2="1.5" stroke="#222" stroke-width="0.35"/>`, "Horizonte interpretado");
       item(`<line x1="0" y1="1.5" x2="5" y2="1.5" stroke="#555" stroke-width="0.18" stroke-dasharray="0.8,0.8"/>`, "Proyección erosionada");
       if (Projection.ties(fr).length) item(`<line x1="2.5" y1="0" x2="2.5" y2="3" stroke="#3b6ea5" stroke-width="0.25" stroke-dasharray="1,0.6"/>`, "Cruce con otra sección");
@@ -232,7 +246,7 @@ const Sheet = {
       foot.push(this.inset(L.PW - L.m - 62, fy - 6, 62, 42));
       // créditos
       const fuentes = State.layers.filter((l) => l.visible).map((l) => l.name).join(", ");
-      foot.push(`<text x="${n2(L.m)}" y="${n2(L.PH - L.m + 1)}" font-size="1.9" ${font} fill="#555">Topografía: ${xesc(p.fuente || "DEM Terrarium")} (AWS Terrain Tiles / Mapzen). Datos: ${xesc(fuentes || "digitalizados")}. Proyección ${
+      foot.push(`<text x="${n2(L.m)}" y="${n2(L.PH - L.m + 1)}" font-size="1.9" ${font} fill="#555">Topografía: ${p.fija ? "relieve de la figura original" : `${xesc(p.fuente || "DEM Terrarium")} (AWS Terrain Tiles / Mapzen)`}. Datos: ${xesc(fuentes || (sec && sec.fuente) || "digitalizados")} Proyección ${
         { perp: "perpendicular", strike: "por rumbo", plunge: `por eje ${State.prefs.trend}°/${State.prefs.plunge}°` }[State.prefs.proj] || ""}, corredor ±${fmt(State.prefs.corr)} m. ${new Date().toLocaleDateString("es-CL")}. Perfiles geológicos (PWA).</text>`);
       layer("pie", "Escala, leyenda y ubicación", foot.join(""));
     }
@@ -384,7 +398,7 @@ ${pm.join("\n")}</Document></kml>`;
     const tr = proj4("EPSG:4326", epsg).forward;
     const items = this.geoLines().map((l) => ({ ...l, xyz: l.pts.map((q) => { const p = tr([q[1], q[0]]); return [p[0], p[1], q[2]]; }) }));
     const sec = State.active();
-    const groups = { horizontes: items.filter((x) => x.kind === "horizon" || x.kind === "guide"), fallas: items.filter((x) => x.kind === "fault"), topografia: items.filter((x) => x.kind === "topo") };
+    const groups = { horizontes: items.filter((x) => x.kind === "horizon" || x.kind === "guide"), fallas: items.filter((x) => x.kind === "fault"), contactos: items.filter((x) => SecModel.isNew(x.kind)), topografia: items.filter((x) => x.kind === "topo") };
     const prj = `PROJCS["WGS_1984_UTM_Zone_${zone}S",GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]],PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],PARAMETER["False_Northing",10000000.0],PARAMETER["Central_Meridian",${zone * 6 - 183}.0],PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]]`;
     const z = new JSZip();
     let n = 0;
@@ -442,7 +456,7 @@ ${pm.join("\n")}</Document></kml>`;
     };
     const p = State.profile;
     poly("TOPOGRAFIA", p.d.map((d, i) => [d * 1000, p.z[i]]).filter((q) => q[1] != null));
-    for (const l of SecEdit.lines()) poly(l.kind === "fault" ? "FALLAS" : l.kind === "guide" ? "GUIAS" : ("H_" + (l.unit || "SIN_UNIDAD")).replace(/[^\w-]/g, "_").slice(0, 30), l.pts);
+    for (const l of SecEdit.lines()) poly(l.kind === "fault" ? "FALLAS" : l.kind === "guide" ? "GUIAS" : SecModel.isNew(l.kind) ? { contact: "CONTACTOS", unconformity: "DISCORDANCIAS", bedding: "ESTRATIFICACION", form: "CAPAS_PROYECTADAS" }[l.kind] : ("H_" + (l.unit || "SIN_UNIDAD")).replace(/[^\w-]/g, "_").slice(0, 30), l.pts);
     out.push("0", "ENDSEC", "0", "EOF");
     downloadBlob(new Blob([out.join("\r\n")], { type: "application/dxf" }), this.base() + ".dxf");
   },
@@ -455,6 +469,26 @@ ${pm.join("\n")}</Document></kml>`;
       sections: State.sections, feats: strip(State.feats), seq: State.seq,
       layers: State.layers.map((l) => ({ ...l, feats: strip(l.feats) })) };
     downloadBlob(new Blob([JSON.stringify(o)], { type: "application/json" }), `proyecto-perfiles-${new Date().toISOString().slice(0, 10)}.json`);
+  },
+
+  /** agrega las secciones de un archivo «perfiles-secciones/1»; las de igual id se reemplazan previa consulta */
+  addSections(o) {
+    const S = SecModel.parse(o);
+    State.syncActive();
+    const rep = S.filter((s) => State.sections.some((x) => x.id === s.id)).length;
+    const go = () => {
+      // la sección vacía inicial no aporta: se quita
+      const keep = State.sections.filter((x) => !S.some((s) => s.id === x.id) && (x.trace || (x.lines || []).length));
+      State.sections = keep.concat(S);
+      const a = S[0];
+      State.secId = a.id; State.trace = a.trace; State.profile = a.profile;
+      State.persist(); App.renderSecSel(); State.emit("all"); State.emit("trace");
+      if (View.frame) View.map.fitBounds(L.latLngBounds(View.frame.pts), { padding: [60, 60] });
+      toast(`${S.length} secciones agregadas. «⇊ Contrastar» las compara a la misma escala.`, "ok", 6000);
+    };
+    if (!rep) { go(); return; }
+    modal({ title: "Secciones ya cargadas", body: `<p>${rep} de las ${S.length} secciones ya están en el proyecto. Al reemplazarlas se pierden los cambios que les hayas hecho; el resto del proyecto no se toca.</p>`,
+      actions: [{ label: "Cancelar" }, { label: "Reemplazar", primary: true, onClick: go }] });
   },
 
   async openProject(o) {

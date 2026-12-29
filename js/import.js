@@ -473,6 +473,15 @@ const Importer = {
         if (ok) { await Out.openProject(o); toast(`Proyecto abierto: ${State.sections.length} sección(es), ${State.layers.length} capa(s).`, "ok"); }
       }
     }
+    // modelos publicados u otras secciones: se agregan sin tocar el proyecto
+    for (const f of files.filter((x) => /\.json$/i.test(x.name))) {
+      let o = null;
+      try { o = JSON.parse(await f.text()); } catch { /* lo informa el lector */ }
+      if (o && o.formato === "perfiles-secciones/1") {
+        files = files.filter((x) => x !== f);
+        try { Out.addSections(o); } catch (e) { toast(`No pude abrir ${f.name}: ${e.message}`, "bad", 6000); }
+      }
+    }
     if (!files.length) return;
     toast(`Leyendo ${files.length} archivo${files.length > 1 ? "s" : ""}…`, "", 2500);
     let res;

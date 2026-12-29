@@ -211,7 +211,9 @@ const Profile = {
     const vmin = p.vmin, vmax = p.vmax;
     const zr = Math.max(200, vmax - vmin);
     // profundidad bajo el relieve (para construir): preferencia «depth» en metros
-    const vlo = vmin - zr * 0.08 - (Number(State.prefs.depth) || 0), vhi = vmax + zr * 0.10;
+    // un modelo importado trae su propio rango vertical (`zr`)
+    const mz = (State.active() || {}).zr;
+    const vlo = mz ? mz[0] : vmin - zr * 0.08 - (Number(State.prefs.depth) || 0), vhi = mz ? Math.max(mz[1], vmax) : vmax + zr * 0.10;
 
     const X = (s) => x0 + (s / (dmax * 1000)) * (x1 - x0);
 
@@ -457,6 +459,12 @@ const Profile = {
       c.beginPath(); c.moveTo(xa, y0 + 14); c.lineTo(xa, y1); c.stroke(); c.setLineDash([]);
       c.fillStyle = "#8fb6e6"; c.textAlign = "center";
       c.fillText(t.name, xa, y0 + 24);
+    }
+    // ---- referencias del modelo (C1, C2…) ----
+    for (const [k, q] of Object.entries((State.active() || {}).marks || {})) {
+      const xa = X(q[0]), ya = Y(this.zAt(q[0])) - 7;
+      c.font = "700 11px 'Segoe UI', system-ui, sans-serif"; c.textAlign = "center";
+      c.lineWidth = 3; c.strokeStyle = "#0d1117"; c.strokeText(k, xa, ya); c.fillStyle = "#fff"; c.fillText(k, xa, ya);
     }
     c.font = "10px 'Segoe UI', system-ui, sans-serif";
 

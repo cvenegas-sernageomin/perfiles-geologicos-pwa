@@ -77,6 +77,7 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
   <a href="#plano"><span>9</span>Plano de una falla por DEM</a>
   <a href="#balance"><span>10</span>Balance</a>
   <a href="#cinematica"><span>11</span>Modelado cinemático</a>
+  <a href="#contrastar"><span>⇊</span>Contrastar modelos</a>
   <a href="#analogos"><span>12</span>Secciones análogas</a>
   <a href="#tresd"><span>13</span>Ver la sección en 3D</a>
   <a href="#exportar"><span>14</span>Exportar</a>
@@ -296,6 +297,17 @@ footer{margin-top:60px;color:var(--muted);font-size:13px;border-top:1px solid va
 <div class="box warn"><b>Con un solo horizonte la solución no es única</b>Varias combinaciones de parámetros restauran igual de bien una sola capa. Usa dos o más horizontes, y contrasta el resultado con la geología: la inversión entrega una geometría posible, no la única.</div>
 
 <!-- 12 -->
+<h2 id="contrastar"><span class="n">⇊</span>Contrastar modelos</h2>
+<p><span class="ui">⇊ Contrastar</span> compara varias secciones a la misma escala horizontal y vertical, para ver en qué difieren distintas interpretaciones de una misma zona.</p>
+<ul>
+  <li><b>Qué compara</b>: tus secciones con horizontes o fallas, y los modelos de un archivo de secciones (<code>.json</code>, formato <code>perfiles-secciones/1</code>) que abres con <span class="ui">⤒ Importar</span>. Se agregan sin borrar tu proyecto y traen unidades cerradas, fallas, contactos, discordancias y estratificación.</li>
+  <li><b>Apilados</b> muestra cada modelo completo, uno bajo otro; <b>Superpuestos</b> dibuja solo fallas, discordancias y contactos, con un color por modelo.</li>
+  <li><b>Alinear por</b>: posición geográfica, inicio de la sección o un contacto de referencia común (C1, C2…).</li>
+  <li><b>Leer un punto</b>: al pasar el cursor, la franja superior dice qué unidad pone cada modelo en esa misma posición y cota.</li>
+  <li>Los botones con el nombre de cada modelo lo ocultan o lo muestran. <span class="ui">⤓ SVG</span> y <span class="ui">⤓ PNG</span> exportan la vista con su leyenda.</li>
+</ul>
+<div class="box warn"><b>Revisa la nota de calibración</b>Un modelo digitalizado desde una figura hereda sus errores de escala y de traza. La nota al pie de la comparación dice cómo se ubicó cada uno.</div>
+
 <h2 id="analogos"><span class="n">12</span>Secciones análogas</h2>
 <p><span class="ui">📚 Análogos</span> abre un catálogo de secciones estructurales publicadas de los Andes y de fajas plegadas del mundo (Zagros, Pirineos, Alpes, Himalaya…), extraído de la bibliografía. Sirve para contrastar tu interpretación con otros modelos: estilo, profundidad del despegue, manteo de las rampas, acortamiento y parámetros de trishear.</p>
 <ul>

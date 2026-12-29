@@ -193,6 +193,8 @@ const App = {
     if (!t) { State.profile = null; Profile.draw(); return; }
     const fr = Geo.frame(t);
     if (!fr) return;
+    // el relieve de un modelo publicado es el de su figura: no se cambia por el del DEM
+    if (State.profile && State.profile.fija) { this.refreshInfo(); Profile.draw(); return; }
     const token = this.buildSeq = (this.buildSeq || 0) + 1;   // una traza nueva invalida lecturas viejas
     $("iHint").innerHTML = '<span style="color:#e8a33d">leyendo DEM…</span>';
 

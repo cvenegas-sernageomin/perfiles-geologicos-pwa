@@ -139,7 +139,11 @@ const State = {
   removeSection(id) {
     this.sections = this.sections.filter((x) => x.id !== id);
     if (!this.sections.length) { this.secId = null; this.trace = null; this.profile = null; this.syncActive(); }
-    else if (this.secId === id) { this.secId = null; this.activate(this.sections[0].id); return; }
+    else if (this.secId === id) {
+      // se fija la nueva activa aquí: activate() guardaría antes la borrada como sección nueva
+      const s = this.sections[0];
+      this.secId = s.id; this.trace = s.trace || null; this.profile = s.profile || null;
+    }
     this.emit("trace"); this.persist();
   },
   /** secciones distintas de la activa que tienen traza (para amarres) */

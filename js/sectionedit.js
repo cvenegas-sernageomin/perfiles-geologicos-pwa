@@ -3,6 +3,8 @@
    sectionedit.js — construcción e interpretación en el lienzo de la sección
    Las líneas viven en la sección activa: State.active().lines = [{id, kind, pts:[[s,z]…],
    name, unit, color, method}], kind ∈ horizon | fault | guide. Coordenadas reales (m).
+   Los modelos importados («perfiles-secciones/1») suman contact | unconformity | bedding | form
+   (estilos en SecModel.style, contrast.js) y polígonos cerrados en State.active().polys.
    Un horizonte es el TECHO de su unidad: el relleno va desde él hasta el siguiente
    horizonte de abajo.
    ========================================================================== */
@@ -317,7 +319,7 @@ const SecEdit = {
       const h = this.hit(p.px, p.py, p.g);
       this.sel = h ? h.l.id : null;
       if (!$("kinPanel").hidden && !KinPanel.result) KinPanel.render();
-      if (h) toast(`${h.l.kind === "fault" ? "Falla" : h.l.kind === "guide" ? "Guía" : "Horizonte"} ${h.l.unit || h.l.name || ""} · largo ${fmt(Construct.length(h.l.pts))} m${h.l.method ? " · " + h.l.method : ""}`, "", 2500);
+      if (h) toast(`${SecModel.KIND[h.l.kind] || "Horizonte"} ${h.l.unit || h.l.name || ""}${h.l.tipo ? " · " + h.l.tipo : ""}${h.l.inferida ? " · inferida" : ""} · largo ${fmt(Construct.length(h.l.pts))} m${h.l.method ? " · " + h.l.method : ""}${h.l.nota ? " · " + h.l.nota : ""}`, "", h.l.nota ? 5000 : 2500);
       Profile.draw(); return;
     }
     if (t === "horizon" || t === "fault") {
@@ -395,6 +397,14 @@ const SecEdit = {
   /* ---------- dibujo ---------- */
   /** rellenos de unidades entre horizontes (columnas de 2 px), recortados por la topografía */
   drawFills(c, g) {
+    // unidades cerradas de un modelo importado: admiten capas volcadas y huecos
+    const polys = (State.active() || {}).polys || [];
+    for (const p of polys) {
+      c.beginPath();
+      for (const r of p.rings) { r.forEach((q, i) => (i ? c.lineTo(g.X(q[0]), g.Y(q[1])) : c.moveTo(g.X(q[0]), g.Y(q[1])))); c.closePath(); }
+      c.fillStyle = p.color || "#9c8ac9"; c.globalAlpha = p.eros ? 0.28 : 0.92; c.fill("evenodd");
+    }
+    c.globalAlpha = 1;
     const hz = this.lines().filter((l) => l.kind === "horizon" && l.unit);
     if (!hz.length) return;
     const all = this.lines().filter((l) => l.kind === "horizon");
@@ -419,14 +429,17 @@ const SecEdit = {
 
   drawLines(c, g, topoClip) {
     const path = (pts) => { c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(g.X(p[0]), g.Y(p[1])) : c.moveTo(g.X(p[0]), g.Y(p[1])))); };
+    for (const l of this.lines()) if (SecModel.isNew(l.kind)) this.drawModelLine(c, g, l, topoClip);
     for (const l of this.lines()) {
+      if (SecModel.isNew(l.kind)) continue;
       const col = l.kind === "fault" ? "#e06c6c" : l.kind === "guide" ? "#8d98a5" : (l.color || "#c9d3dd");
       const w = l.kind === "fault" ? 2.4 : l.kind === "guide" ? 1 : 1.8;
       // parte erosionada (sobre la topografía): tenue y punteada
       c.strokeStyle = col; c.globalAlpha = 0.35; c.lineWidth = 1; c.setLineDash([3, 4]);
       path(l.pts); c.stroke();
-      c.globalAlpha = 1; c.setLineDash(l.kind === "guide" ? [5, 4] : []);
+      c.globalAlpha = 1; c.setLineDash(l.kind === "guide" ? [5, 4] : l.inferida ? [8, 4] : []);
       c.save(); c.clip(topoClip);
+      if (l.kind === "fault" && (State.active().polys || []).length) { c.save(); c.setLineDash([]); c.strokeStyle = "#fff"; c.globalAlpha = 0.7; c.lineWidth = w + 2.2; path(l.pts); c.stroke(); c.restore(); }
       if (l.id === this.sel) { c.strokeStyle = "#fff"; c.lineWidth = w + 3; c.globalAlpha = 0.35; path(l.pts); c.stroke(); c.globalAlpha = 1; }
       c.strokeStyle = col; c.lineWidth = w; path(l.pts); c.stroke();
       c.restore(); c.setLineDash([]);
@@ -453,6 +466,20 @@ const SecEdit = {
     }
   },
 
+  /** contacto, discordancia o estratificación de un modelo importado */
+  drawModelLine(c, g, l, topoClip) {
+    const st = SecModel.style(l), px = l.pts.map((q) => [g.X(q[0]), g.Y(q[1])]), q = st.wavy ? SecModel.wavy(px) : px;
+    const on = State.active().polys && !l.eros && !st.over;
+    const stroke = () => { c.beginPath(); q.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke(); };
+    c.save();
+    if (on) c.clip(topoClip);
+    if (l.id === this.sel) { c.strokeStyle = "#fff"; c.lineWidth = st.w + 4; c.globalAlpha = 0.6; stroke(); }
+    else if (st.casing) { c.strokeStyle = "#fff"; c.lineWidth = st.w + 2; c.globalAlpha = 0.7; stroke(); }
+    c.setLineDash(st.dash || []);
+    c.strokeStyle = l.eros || st.over ? "#9aa5b1" : st.color; c.lineWidth = st.w; c.globalAlpha = l.eros ? 0.7 : st.alpha || 1; stroke();
+    c.restore();
+  },
+
   bind() {
     const cv = $("pf");
     cv.addEventListener("pointerdown", (e) => this.onDown(e));
@@ -468,6 +495,7 @@ const SecEdit = {
       if (a === "construct") this.constructDialog();
       if (a === "parallel") this.parallelDialog();
       if (a === "balance") this.balanceDialog();
+      if (a === "contrast") Contrast.open();
       if (a === "kin") KinPanel.open();
       if (a === "pi") this.piDialog();
       if (a === "undo" && !this.undo()) toast("Nada que deshacer en la sección.");
