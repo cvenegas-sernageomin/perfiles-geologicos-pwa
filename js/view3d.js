@@ -201,6 +201,13 @@ const View3D = typeof document === "undefined" ? null : {
     const ro = new ResizeObserver(() => this.resize());
     this.ctx = { renderer, scene, world, camera, controls, g, ro, raf: 0, labels: [], framed: false };
     ro.observe(root);
+    this.ctx.nav = navegar3d({
+      ctl: controls, cam: camera, canvas, caja: root, dibuja: () => this.draw(), inicio: () => this.view("obl"),
+      punto: (e) => {                                            // relieve visible o, si no, la sección
+        if (!this.model || !this.secs.length) return null;
+        const h = this.ray(e); return h ? h.point.clone() : null;
+      },
+    });
     this.resize();
 
     let down = null;
@@ -237,7 +244,7 @@ const View3D = typeof document === "undefined" ? null : {
   draw() {
     const c = this.ctx;
     if (!c || c.raf) return;
-    c.raf = requestAnimationFrame(() => { c.raf = 0; if (this.ctx === c) c.renderer.render(c.scene, c.camera); });
+    c.raf = requestAnimationFrame(() => { c.raf = 0; if (this.ctx === c) { c.nav.pinta(); c.renderer.render(c.scene, c.camera); } });
   },
 
   empty(grp) {
@@ -871,6 +878,7 @@ const View3D = typeof document === "undefined" ? null : {
   view(kind) {
     const c = this.ctx, o = this.secs.find((x) => x.active);
     if (!o) return;
+    c.nav.para();
     const A = this.P(o, 0, 0), B = this.P(o, o.L, 0), len = Math.hypot(B[0] - A[0], B[1] - A[1]) || o.L / 1000, ve = this.opt.ve;
     const zt = (o.vhi + o.vlo) / 2000 * ve, hgt = (o.vhi - o.vlo) / 1000 * ve;
     const tv = Math.tan(c.camera.fov * Math.PI / 360), m = this.model;
@@ -945,7 +953,7 @@ const View3D = typeof document === "undefined" ? null : {
   renderPanel() {
     const chk = (k, t, tip) => `<label title="${tip}"><input type="checkbox" data-o="${k}"> ${t}</label>`;
     const narrow = matchMedia("(max-width:900px)").matches;
-    $("v3d").innerHTML = `<canvas id="v3cv" aria-label="Vista 3D de la sección: arrastra para girar"></canvas>
+    $("v3d").innerHTML = `<canvas id="v3cv" aria-label="Vista 3D de la sección: arrastra para desplazarte; con Mayús, para girar e inclinar"></canvas>
       <div id="v3panel" class="card${narrow ? " shut" : ""}">
         <div class="vh"><button data-v="shut" title="Mostrar u ocultar los controles" aria-label="Mostrar u ocultar los controles">☰</button><b>Sección en 3D</b>
           <button data-v="big" title="Pantalla completa" aria-label="Pantalla completa">⤢</button><button data-v="close" title="Volver al mapa" aria-label="Volver al mapa">✕</button></div>
@@ -971,7 +979,7 @@ const View3D = typeof document === "undefined" ? null : {
       </div>
       <div id="v3info" class="card" hidden></div>
       <div id="v3msg" class="card" role="status"></div>
-      <div id="v3hint">Arrastrar: girar · rueda: acercar · botón derecho: desplazar · clic: ver el dato</div>`;
+      <div id="v3hint">Arrastrar: desplazar · rueda: acercar · Mayús + arrastrar: girar · clic: ver el dato</div>`;
     const root = $("v3d");
     root.onclick = (e) => {
       const b = e.target.closest("button");
