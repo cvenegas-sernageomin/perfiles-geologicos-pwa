@@ -198,7 +198,7 @@ const View = {
         .bindTooltip(`${o.name} · clic para activarla`, { sticky: true }).addTo(g);
       L.marker(pts[0], { interactive: false, icon: L.divIcon({ className: "",
         html: `<div style="color:#8fb6e6;font:600 10px 'Segoe UI';white-space:nowrap;
-          transform:translate(-50%,-160%);text-shadow:0 0 3px #000,0 0 3px #000">${esc(o.name)}</div>` }) }).addTo(g);
+          transform:translate(-50%,-160%);text-shadow:0 0 3px #000,0 0 3px #000">${esc(shortName(o.name))}</div>` }) }).addTo(g);
     }
 
     const fr = this.frame;

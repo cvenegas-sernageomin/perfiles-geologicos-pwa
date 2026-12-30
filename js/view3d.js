@@ -695,8 +695,8 @@ const View3D = typeof document === "undefined" ? null : {
       if (!this.opt.labels) continue;
       const nm = o.sec.name.split(/[–-]/).map((x) => x.trim()), two = nm.length === 2 && nm.every((x) => x && x.length < 5);
       const off = ext * 0.018 / Math.max(1, this.opt.ve), A = V(first), B = V(end), col = o.active ? "#ffd166" : "#a9c8ef";
-      g.add(this.label(two ? nm[0] : o.sec.name + " · A", [A[0], A[1], A[2] + off], { px: 17, color: col }));
-      g.add(this.label(two ? nm[1] : "B", [B[0], B[1], B[2] + off], { px: 17, color: col }));
+      g.add(this.label(two ? nm[0] : shortName(o.sec.name) + (o.active ? " · A" : ""), [A[0], A[1], A[2] + off], { px: o.active || two ? 17 : 11, color: col }));
+      if (two || o.active) g.add(this.label(two ? nm[1] : "B", [B[0], B[1], B[2] + off], { px: 17, color: col }));
       if (!o.active) continue;
       for (let z = Math.ceil(o.vlo / o.zstep) * o.zstep; z < first[1]; z += o.zstep) g.add(this.label(fmt(z + 0) + " m", V([0, z]), { px: 11, color: "#c7d0da", right: true }));
       const ks = this.niceStep(o.L / 6);

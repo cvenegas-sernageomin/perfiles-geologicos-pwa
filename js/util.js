@@ -59,3 +59,5 @@ function downloadBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
+/** nombre corto de una sección para rotular sin tapar: «Fock (2005) Fig. 5.14 F–F' – lugar» → «Fock (2005) Fig. 5.14 F–F'» */
+const shortName = (n) => { const t = String(n || ""), k = t.length > 24 ? t.split(" – ")[0] : t; return k.length > 40 ? k.slice(0, 39) + "…" : k; };

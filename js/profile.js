@@ -453,12 +453,16 @@ const Profile = {
       }
     }
     // ---- amarres con otras secciones ----
+    const busy = [];      // rótulos ya puestos: los que se pisan bajan de renglón
     for (const t of Projection.ties(fr)) {
       const xa = X(t.s);
       c.strokeStyle = "rgba(143,182,230,.85)"; c.lineWidth = 1.2; c.setLineDash([5, 3]);
       c.beginPath(); c.moveTo(xa, y0 + 14); c.lineTo(xa, y1); c.stroke(); c.setLineDash([]);
       c.fillStyle = "#8fb6e6"; c.textAlign = "center";
-      c.fillText(t.name, xa, y0 + 24);
+      const nm = shortName(t.name), w = c.measureText(nm).width / 2 + 4;
+      let row = 0;
+      while (row < 4 && busy.some((b) => b[2] === row && xa - w < b[1] && xa + w > b[0])) row++;
+      if (row < 4) { busy.push([xa - w, xa + w, row]); c.fillText(nm, xa, y0 + 24 + row * 12); }
     }
     // ---- referencias del modelo (C1, C2…) ----
     for (const [k, q] of Object.entries((State.active() || {}).marks || {})) {

@@ -8,7 +8,7 @@
    ============================================================================= */
 "use strict";
 
-const VERSION = "v1.10.1";
+const VERSION = "v1.10.2";
 const SHELL = `perfil-shell-${VERSION}`;
 const CACHE_TILES = "perfil-tiles-v1";     // no se borra al actualizar la app
 

@@ -184,6 +184,7 @@ const Contrast = {
     if (!col) {
       for (const [k, q] of Object.entries(s.marks || {})) { const x = X(q[0]), yt = Y(SecModel.zAt(s.profile, q[0])), y = place(x, yt - 9, k, 11); out.push(`<path d="M${x.toFixed(1)},${(yt - 6).toFixed(1)}v5" stroke="#000"/>` + text(x, y, k, 'font-size="11" font-weight="700" fill="#000"')); }
       for (const l of names) {
+        if (/\bs\/n\b/.test(l.name || "")) continue;  // sin nombre en la figura: no se rotula
         // con lo erosionado oculto, el nombre va donde la falla corta el relieve
         const t = String(l.name || "falla"), vis = o.eros ? l.pts : SecModel.below(l.pts, s.profile);
         if (!vis.length) continue;
@@ -209,7 +210,7 @@ const Contrast = {
       for (let z = Math.ceil(zlo / step) * step; z <= zhi; z += step) a.push(`<path d="M${X(0).toFixed(1)},${Y(z).toFixed(1)}H${X(L).toFixed(1)}" stroke="#d9dde2" stroke-width=".7"/><text x="${(X(0) - 5).toFixed(1)}" y="${(Y(z) + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#555">${fmt(z || 0)}</text>`);
       return a.join("");
     };
-    const kmAxis = (L, X, yb) => { let t = `<path d="M${X(0).toFixed(1)},${yb}H${X(L).toFixed(1)}" stroke="#555"/>`; const st = L * k / 1000 > 0 && k * 1000 < 28 ? 2 : 1; for (let d = 0; d * 1000 <= L; d += st) t += `<path d="M${X(d * 1000).toFixed(1)},${yb}v4" stroke="#555"/><text x="${X(d * 1000).toFixed(1)}" y="${yb + 13}" text-anchor="middle" font-size="9" fill="#555">${d}${d + st > L / 1000 ? " km" : ""}</text>`; return t; };
+    const kmAxis = (L, X, yb) => { let t = `<path d="M${X(0).toFixed(1)},${yb}H${X(L).toFixed(1)}" stroke="#555"/>`; const kk = k * 1000, st = kk >= 28 ? 1 : kk >= 14 ? 2 : kk >= 6 ? 5 : kk >= 3 ? 10 : 20; for (let d = 0; d * 1000 <= L; d += st) t += `<path d="M${X(d * 1000).toFixed(1)},${yb}v4" stroke="#555"/><text x="${X(d * 1000).toFixed(1)}" y="${yb + 13}" text-anchor="middle" font-size="9" fill="#555">${d}${d + st > L / 1000 ? " km" : ""}</text>`; return t; };
     if (o.modo === "superpuesto") {
       const R = S.map((s) => { const r = this.range(s); return [r[0], s.profile.vmax + 350]; }), lo = Math.min(...R.map((r) => r[0])), hi = Math.max(...R.map((r) => r[1]));
       const Y = (z) => y + 6 + (hi - z) * kz, H = (hi - lo) * kz, X0 = (s) => pl + s * k;
@@ -292,6 +293,11 @@ const Contrast = {
       $("ctM").onclick = (e) => { const b = e.target.closest("button"); if (b) { this.o.modo = b.dataset.m; this.render(); } };
       $("ctC").onclick = (e) => {
         const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.todo) {
+          const S = this.secs(), k = S.find((s) => s.id === State.secId) || S[0];
+          for (const s of S) this.o.off[s.id] = b.dataset.todo === "0" && s !== k;
+          this.render(); return;
+        }
         const id = b.dataset.id;
         if (!this.o.off[id] && this.shown().length === 1) { toast("Deja al menos un modelo visible."); return; }
         this.o.off[id] = !this.o.off[id]; this.render();
@@ -318,7 +324,7 @@ const Contrast = {
     $$("#ctM button").forEach((b) => b.classList.toggle("on", b.dataset.m === this.o.modo));
     const over = this.o.modo === "superpuesto";
     for (const id of ["ctB", "ctE", "ctN"]) $(id).disabled = over;
-    $("ctC").innerHTML = secs.map((s) => `<button data-id="${esc(s.id)}" aria-pressed="${!this.o.off[s.id]}">${over ? `<i style="background:${this.colorOf(s)}"></i>` : ""}${esc(s.name)}</button>`).join("");
+    $("ctC").innerHTML = (secs.length > 4 ? `<button class="todo" data-todo="1">Todas</button><button class="todo" data-todo="0">Solo la activa</button>` : "") + secs.map((s) => `<button data-id="${esc(s.id)}" aria-pressed="${!this.o.off[s.id]}">${over ? `<i style="background:${this.colorOf(s)}"></i>` : ""}${esc(s.name)}</button>`).join("");
     $("ctL").innerHTML = this.legend();
     this.leave();
     $("ctF").innerHTML = this.svg(Math.round(Math.max(560, $("ctBody").clientWidth - 44) * this.o.tam)) + `<div id="ctLine" hidden></div>`;
